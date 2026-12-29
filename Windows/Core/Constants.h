@@ -4,7 +4,7 @@
 
 namespace Constants
 {
-	constexpr auto API_URL = L"https://api.novafn.dev";
+	constexpr auto API_URL = L"http://16.192.115.186:3551";
 
 	constexpr auto ProcessRequest = L"Could not set libcurl options for easy handle, processing HTTP request failed. Increase verbosity for additional information.";
 	constexpr auto ProcessRequest_C2 = L"STAT_FCurlHttpRequest_ProcessRequest";
