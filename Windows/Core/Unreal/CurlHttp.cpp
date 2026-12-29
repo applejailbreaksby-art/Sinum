@@ -1,5 +1,4 @@
 #include "../../framework.h"
-
 #include "CurlHttp.h"
 
 FString FCurlHttpRequest::GetURL()
@@ -15,7 +14,10 @@ void FCurlHttpRequest::SetURL(FString URL)
 
 FCurlHttpRequest* FCurlHttpRequest::RedirectRequest()
 {
-    std::wstring URL(this->GetURL().c_str());
+    FString RawURL = this->GetURL();
+    if (!RawURL.c_str()) return this;
+
+    std::wstring URL(RawURL.c_str());
 
     const std::vector<std::wstring> Domains = {
         L"game-social.epicgames.com",
@@ -23,7 +25,8 @@ FCurlHttpRequest* FCurlHttpRequest::RedirectRequest()
         L"ol.epicgames.net",
         L"on.epicgames.com",
         L"ak.epicgames.com",
-        L"epicgames.dev"
+        L"epicgames.dev",
+        L"epicgames.com"
     };
 
     for (const auto& Domain : Domains)
@@ -32,10 +35,19 @@ FCurlHttpRequest* FCurlHttpRequest::RedirectRequest()
         if (PathIndex != std::wstring::npos)
         {
             size_t PathStart = PathIndex + Domain.length();
-
             std::wstring Path = URL.substr(PathStart);
-            std::wstring NewURL = Constants::API_URL + Path;
 
+            // Если после домена идёт порт (например :443), пропускаем его до первого '/'
+            if (!Path.empty() && Path[0] == L':')
+            {
+                size_t SlashPos = Path.find(L'/');
+                if (SlashPos != std::wstring::npos)
+                    Path = Path.substr(SlashPos);
+                else
+                    Path = L"";
+            }
+
+            std::wstring NewURL = std::wstring(Constants::API_URL) + Path;
             this->SetURL(NewURL.c_str());
             break;
         }
