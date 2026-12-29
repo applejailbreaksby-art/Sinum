@@ -1,0 +1,38 @@
+name: Build Windows DLL
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Windows folder (Release x64)
+        working-directory: ./Windows
+        run: |
+          $target = Get-ChildItem -Filter "*.sln" -Recurse | Select-Object -First 1
+          if (-not $target) {
+              $target = Get-ChildItem -Filter "*.vcxproj" -Recurse | Select-Object -First 1
+          }
+          if (-not $target) {
+              Write-Error "Файл .sln или .vcxproj не найден в папке Windows!"
+              exit 1
+          }
+          Write-Host "Сборка проекта: $($target.FullName)"
+          msbuild $target.FullName /p:Configuration=Release /p:Platform=x64 /m
+
+      - name: Upload DLL artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sinum-Windows-x64
+          path: "Windows/**/Release/*.dll"
+          if-no-files-found: error
